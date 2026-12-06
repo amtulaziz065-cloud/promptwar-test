@@ -1,1 +1,2 @@
 # promptwar-test
+Setup complete
