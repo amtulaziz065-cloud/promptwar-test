@@ -1,0 +1,133 @@
+/* ==========================================================================
+   MarketMate AI Design Tokens (Single Source of Truth)
+   Default theme: Dark Obsidian + Teal/Emerald Aurora (matching Dribbble refs)
+   Alternate theme: Warm Alabaster + Crisp White/Teal (toggled via html.light)
+   ========================================================================== */
+
+:root,
+html.dark {
+  color-scheme: dark;
+
+  /* Brand Palette — Teal / Emerald */
+  --mm-brand-50: #ecfdf5;
+  --mm-brand-100: #d1fae5;
+  --mm-brand-300: #5eead4;
+  --mm-brand-400: #2dd4bf;
+  --mm-brand-500: #14b8a6;
+  --mm-brand-600: #0d9488;
+  --mm-emerald-400: #34d399;
+  --mm-emerald-500: #10b981;
+  --mm-emerald-600: #059669;
+
+  /* Surfaces (Obsidian / Charcoal) */
+  --mm-bg-canvas: #0a0b0e;
+  --mm-bg-sidebar: #101216;
+  --mm-bg-card: #15171c;
+  --mm-bg-card-hover: #1a1d24;
+  --mm-bg-elevated: #1c1f26;
+  --mm-bg-input: #14161b;
+  --mm-bg-overlay: rgba(6, 7, 10, 0.76);
+
+  /* Borders & Hairlines */
+  --mm-border-subtle: rgba(255, 255, 255, 0.07);
+  --mm-border-default: rgba(255, 255, 255, 0.11);
+  --mm-border-strong: rgba(255, 255, 255, 0.18);
+  --mm-border-brand: rgba(20, 184, 166, 0.42);
+
+  /* Typography Colors */
+  --mm-text-primary: #f8fafc;
+  --mm-text-secondary: #94a3b8;
+  --mm-text-muted: #64748b;
+  --mm-text-on-brand: #042f2e;
+
+  /* Semantic Status */
+  --mm-success: #10b981;
+  --mm-success-soft: rgba(16, 185, 129, 0.14);
+  --mm-warning: #f59e0b;
+  --mm-warning-soft: rgba(245, 158, 11, 0.14);
+  --mm-danger: #ef4444;
+  --mm-danger-soft: rgba(239, 68, 68, 0.14);
+  --mm-info: #38bdf8;
+  --mm-info-soft: rgba(56, 189, 248, 0.14);
+  --mm-ai: #818cf8;
+  --mm-ai-soft: rgba(129, 140, 248, 0.14);
+
+  /* Elevation & Glows */
+  --mm-shadow-card: 0 1px 0 0 rgba(255, 255, 255, 0.03) inset, 0 8px 24px -12px rgba(0, 0, 0, 0.55);
+  --mm-shadow-modal: 0 1px 0 0 rgba(255, 255, 255, 0.06) inset, 0 24px 60px -16px rgba(0, 0, 0, 0.72);
+  --mm-shadow-glow: 0 0 42px -10px rgba(20, 184, 166, 0.28);
+  --mm-aurora-top: radial-gradient(60% 45% at 50% 0%, rgba(20, 184, 166, 0.16) 0%, rgba(16, 185, 129, 0.05) 45%, transparent 100%);
+  --mm-card-sheen: radial-gradient(85% 60% at 100% 0%, rgba(20, 184, 166, 0.08) 0%, transparent 70%);
+
+  /* Chart Grid & Axis */
+  --mm-chart-grid: rgba(255, 255, 255, 0.06);
+  --mm-chart-axis: #64748b;
+
+  /* Radii & Layout */
+  --mm-radius-sm: 10px;
+  --mm-radius-md: 12px;
+  --mm-radius-lg: 16px;
+  --mm-radius-xl: 24px;
+  --mm-sidebar-width: 248px;
+  --mm-sidebar-collapsed: 76px;
+  --mm-topbar-height: 64px;
+}
+
+html.light {
+  color-scheme: light;
+
+  /* Brand Palette */
+  --mm-brand-50: #ecfdf5;
+  --mm-brand-100: #ccfbf1;
+  --mm-brand-300: #5eead4;
+  --mm-brand-400: #14b8a6;
+  --mm-brand-500: #0d9488;
+  --mm-brand-600: #0f766e;
+  --mm-emerald-400: #10b981;
+  --mm-emerald-500: #059669;
+  --mm-emerald-600: #047857;
+
+  /* Surfaces (Warm Alabaster + Crisp White) */
+  --mm-bg-canvas: #f6f5f2;
+  --mm-bg-sidebar: #ffffff;
+  --mm-bg-card: #ffffff;
+  --mm-bg-card-hover: #faf9f7;
+  --mm-bg-elevated: #f1efe9;
+  --mm-bg-input: #f8f7f4;
+  --mm-bg-overlay: rgba(15, 23, 42, 0.45);
+
+  /* Borders */
+  --mm-border-subtle: rgba(15, 23, 42, 0.07);
+  --mm-border-default: rgba(15, 23, 42, 0.12);
+  --mm-border-strong: rgba(15, 23, 42, 0.2);
+  --mm-border-brand: rgba(13, 148, 136, 0.45);
+
+  /* Typography Colors */
+  --mm-text-primary: #0f172a;
+  --mm-text-secondary: #475569;
+  --mm-text-muted: #64748b;
+  --mm-text-on-brand: #ffffff;
+
+  /* Semantic Status */
+  --mm-success: #059669;
+  --mm-success-soft: rgba(5, 150, 105, 0.11);
+  --mm-warning: #d97706;
+  --mm-warning-soft: rgba(217, 119, 6, 0.11);
+  --mm-danger: #dc2626;
+  --mm-danger-soft: rgba(220, 38, 38, 0.1);
+  --mm-info: #0284c7;
+  --mm-info-soft: rgba(2, 132, 199, 0.1);
+  --mm-ai: #6366f1;
+  --mm-ai-soft: rgba(99, 102, 241, 0.11);
+
+  /* Elevation & Glows */
+  --mm-shadow-card: 0 1px 2px 0 rgba(15, 23, 42, 0.04), 0 8px 24px -12px rgba(15, 23, 42, 0.08);
+  --mm-shadow-modal: 0 24px 60px -16px rgba(15, 23, 42, 0.22);
+  --mm-shadow-glow: 0 10px 30px -10px rgba(13, 148, 136, 0.22);
+  --mm-aurora-top: radial-gradient(60% 45% at 50% 0%, rgba(20, 184, 166, 0.12) 0%, rgba(16, 185, 129, 0.04) 45%, transparent 100%);
+  --mm-card-sheen: radial-gradient(85% 60% at 100% 0%, rgba(20, 184, 166, 0.06) 0%, transparent 70%);
+
+  /* Chart Grid & Axis */
+  --mm-chart-grid: rgba(15, 23, 42, 0.07);
+  --mm-chart-axis: #64748b;
+}

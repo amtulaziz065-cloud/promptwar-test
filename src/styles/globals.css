@@ -1,0 +1,61 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    background-color: var(--mm-bg-canvas);
+    color: var(--mm-text-primary);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    min-height: 100vh;
+    background-color: var(--mm-bg-canvas);
+    color: var(--mm-text-primary);
+  }
+
+  /* Accessible keyboard focus ring */
+  :focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--mm-bg-canvas), 0 0 0 4px var(--mm-brand-500);
+  }
+}
+
+/* Numeric tabular alignment for ₹ prices, KPIs, and percentages */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle aurora backdrop utility */
+.bg-aurora {
+  background-image: var(--mm-aurora-top);
+}
+
+.bg-card-sheen {
+  background-image: var(--mm-card-sheen);
+}
+
+/* Subtle dot-grid canvas inspired by reference 3 */
+.bg-dot-grid {
+  background-image: radial-gradient(var(--mm-border-default) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+/* Smooth custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--mm-border-default);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--mm-border-strong);
+}
