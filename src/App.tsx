@@ -4,12 +4,18 @@ import { BusinessProvider } from '@/hooks/useBusiness';
 import { ThemeProvider } from '@/hooks/useTheme';
 import { ToastProvider } from '@/hooks/useToast';
 import { AppShell, ProtectedRoute } from '@/components/layout';
-import { LandingPage } from '@/pages/LandingPage';
+import { AnalyticsPage } from '@/pages/AnalyticsPage';
 import { AuthPage } from '@/pages/AuthPage';
+import { AutopilotPage } from '@/pages/AutopilotPage';
 import { BusinessProfilePage } from '@/pages/BusinessProfilePage';
+import { CustomerFinderPage } from '@/pages/CustomerFinderPage';
+import { DashboardPage } from '@/pages/DashboardPage';
+import { LandingPage } from '@/pages/LandingPage';
+import { MarketingDoctorPage } from '@/pages/MarketingDoctorPage';
+import { PhotoMarketingPage } from '@/pages/PhotoMarketingPage';
 import { ProductsPage } from '@/pages/ProductsPage';
 import { SettingsPage } from '@/pages/SettingsPage';
-import { DashboardPreviewPage, ModuleShellPage } from '@/pages/ShellPages';
+import { SmartOffersPage } from '@/pages/SmartOffersPage';
 
 export function App() {
   return (
@@ -25,69 +31,15 @@ export function App() {
                 <Route element={<ProtectedRoute />}>
                   <Route path="/app" element={<AppShell />}>
                     <Route index element={<Navigate to="/app/dashboard" replace />} />
-                    <Route path="dashboard" element={<DashboardPreviewPage />} />
+                    <Route path="dashboard" element={<DashboardPage />} />
                     <Route path="business" element={<BusinessProfilePage />} />
                     <Route path="products" element={<ProductsPage />} />
-                    <Route
-                      path="photo-ai"
-                      element={
-                        <ModuleShellPage
-                          title="Photo-to-Marketing AI"
-                          description="Upload a product photo and generate captions for Instagram, Facebook, and WhatsApp in English, Hindi, Kannada, or Urdu."
-                          phaseNote="Phase 3"
-                        />
-                      }
-                    />
-                    <Route
-                      path="autopilot"
-                      element={
-                        <ModuleShellPage
-                          title="Marketing Autopilot"
-                          description="Generate, edit, regenerate, and track a complete 7-day marketing calendar."
-                          phaseNote="Phase 3"
-                        />
-                      }
-                    />
-                    <Route
-                      path="customers"
-                      element={
-                        <ModuleShellPage
-                          title="Customer Finder"
-                          description="AI-generated customer segment hypotheses with interests, concerns, best platforms, and messaging."
-                          phaseNote="Phase 4"
-                        />
-                      }
-                    />
-                    <Route
-                      path="offers"
-                      element={
-                        <ModuleShellPage
-                          title="Smart Offers"
-                          description="Simulate discount, BOGO, bundle, free delivery, and limited-time offers with real profit margin math."
-                          phaseNote="Phase 4"
-                        />
-                      }
-                    />
-                    <Route
-                      path="analytics"
-                      element={
-                        <ModuleShellPage
-                          title="Analytics"
-                          description="Enter real campaign performance metrics and analyze conversion rates, CPL, and ROAS with Recharts."
-                          phaseNote="Phase 5"
-                        />
-                      }
-                    />
-                    <Route
-                      path="doctor"
-                      element={
-                        <ModuleShellPage
-                          title="Marketing Doctor"
-                          description="Receive 3 prioritised AI recommendations based strictly on your recorded campaign metrics."
-                          phaseNote="Phase 5"
-                        />
-                      }
-                    />
+                    <Route path="photo-ai" element={<PhotoMarketingPage />} />
+                    <Route path="autopilot" element={<AutopilotPage />} />
+                    <Route path="customers" element={<CustomerFinderPage />} />
+                    <Route path="offers" element={<SmartOffersPage />} />
+                    <Route path="analytics" element={<AnalyticsPage />} />
+                    <Route path="doctor" element={<MarketingDoctorPage />} />
                     <Route path="settings" element={<SettingsPage />} />
                   </Route>
                 </Route>
