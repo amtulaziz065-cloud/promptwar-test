@@ -25,6 +25,7 @@ import {
   CardTitle,
   EmptyState,
   Modal,
+  Select,
   SkeletonCard,
   StatCard,
 } from '@/components/ui';
@@ -45,6 +46,7 @@ export function AnalyticsPage() {
   const { toast } = useToast();
 
   const [rows, setRows] = useState<CampaignMetric[]>([]);
+  const [platformFilter, setPlatformFilter] = useState('all');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -74,8 +76,25 @@ export function AnalyticsPage() {
     loadMetrics();
   }, [loadMetrics]);
 
-  const computedRows = useMemo(() => rows.map(computeMetricRow), [rows]);
-  const summary = useMemo(() => summarizeCampaignMetrics(rows), [rows]);
+  const filteredRows = useMemo(
+    () =>
+      platformFilter === 'all'
+        ? rows
+        : rows.filter((r) => r.platform.toLowerCase() === platformFilter.toLowerCase()),
+    [rows, platformFilter]
+  );
+
+  const platformOptions = useMemo(() => {
+    const platforms = Array.from(new Set(rows.map((r) => r.platform).filter(Boolean)));
+    return [
+      { value: 'all', label: 'All Platforms' },
+      ...platforms.map((p) => ({ value: p, label: p })),
+    ];
+  }, [rows]);
+
+  const computedRows = useMemo(() => filteredRows.map(computeMetricRow), [filteredRows]);
+  const summary = useMemo(() => summarizeCampaignMetrics(filteredRows), [filteredRows]);
+  const hasData = summary.totalCampaigns > 0;
 
   const handleConfirmDelete = async () => {
     if (!user || !deleteTarget) return;
@@ -164,40 +183,60 @@ export function AnalyticsPage() {
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         <StatCard
           label="Engagement Rate"
-          value={formatPercent(summary.avgEngagementRatePct)}
+          value={hasData ? formatPercent(summary.avgEngagementRatePct) : '—'}
           icon={<Activity className="h-4 w-4" />}
           iconTone="ai"
-          subtitle={`${summary.totalEngagements.toLocaleString('en-IN')} interactions`}
+          subtitle={
+            hasData
+              ? `${summary.totalEngagements.toLocaleString('en-IN')} interactions`
+              : 'Log metrics to calculate'
+          }
         />
         <StatCard
           label="Enquiry Conversion"
-          value={formatPercent(summary.enquiryConversionPct)}
+          value={hasData ? formatPercent(summary.enquiryConversionPct) : '—'}
           icon={<MessageSquare className="h-4 w-4" />}
           iconTone="info"
-          subtitle={`${summary.totalEnquiries} total enquiries`}
+          subtitle={hasData ? `${summary.totalEnquiries} total enquiries` : 'Enquiries ÷ reach'}
         />
         <StatCard
           label="Purchase Conversion"
-          value={formatPercent(summary.purchaseConversionPct)}
+          value={hasData ? formatPercent(summary.purchaseConversionPct) : '—'}
           icon={<ShoppingBag className="h-4 w-4" />}
           iconTone="brand"
-          subtitle={`${summary.totalPurchases} purchases`}
+          subtitle={hasData ? `${summary.totalPurchases} purchases` : 'Purchases ÷ enquiries'}
         />
         <StatCard
           label="Cost per Enquiry"
           value={summary.costPerEnquiry !== null ? formatINR(summary.costPerEnquiry) : '—'}
           icon={<IndianRupee className="h-4 w-4" />}
           iconTone="warning"
-          subtitle={`Total spend ${formatINR(summary.totalSpend)}`}
+          subtitle={hasData ? `Total spend ${formatINR(summary.totalSpend)}` : 'Spend ÷ enquiries'}
         />
         <StatCard
           label="ROAS"
           value={summary.roas !== null ? `${summary.roas}x` : '—'}
           icon={<TrendingUp className="h-4 w-4" />}
           iconTone={summary.netProfit >= 0 ? 'emerald' : 'danger'}
-          subtitle={`Revenue ${formatINR(summary.totalRevenue)}`}
+          subtitle={hasData ? `Revenue ${formatINR(summary.totalRevenue)}` : 'Revenue ÷ spend'}
         />
       </div>
+
+      {rows.length > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="text-xs text-ink-muted">
+            Showing {filteredRows.length} of {rows.length} logged campaigns
+          </p>
+          <div className="w-48">
+            <Select
+              aria-label="Filter analytics by platform"
+              value={platformFilter}
+              onChange={(e) => setPlatformFilter(e.target.value)}
+              options={platformOptions}
+            />
+          </div>
+        </div>
+      )}
 
       {loading ? (
         <div className="grid gap-5 lg:grid-cols-2">

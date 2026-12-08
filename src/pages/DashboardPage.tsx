@@ -43,6 +43,7 @@ import { formatDate, formatINR } from '@/lib/formatters';
 import { calculateMarketingHealthScore } from '@/lib/healthScore';
 import { fetchCampaignMetrics } from '@/services/analyticsService';
 import { fetchMarketingPlans } from '@/services/autopilotService';
+import { fetchCampaigns } from '@/services/campaignService';
 import { fetchSavedContent } from '@/services/contentService';
 import { fetchSavedOffers } from '@/services/offerService';
 import { fetchProducts } from '@/services/productService';
@@ -66,6 +67,7 @@ export function DashboardPage() {
   const [productsCount, setProductsCount] = useState(0);
   const [savedContentCount, setSavedContentCount] = useState(0);
   const [savedOffersCount, setSavedOffersCount] = useState(0);
+  const [campaignsCount, setCampaignsCount] = useState(0);
   const [plans, setPlans] = useState<MarketingPlan[]>([]);
   const [metrics, setMetrics] = useState<CampaignMetric[]>([]);
 
@@ -74,18 +76,20 @@ export function DashboardPage() {
     setLoading(true);
     setError(null);
     try {
-      const [prods, contents, planList, offers, metricRows] = await Promise.all([
+      const [prods, contents, planList, offers, metricRows, campaignList] = await Promise.all([
         fetchProducts(business.id),
         fetchSavedContent(business.id),
         fetchMarketingPlans(business.id),
         fetchSavedOffers(business.id),
         fetchCampaignMetrics(business.id),
+        fetchCampaigns(business.id),
       ]);
       setProductsCount(prods.length);
       setSavedContentCount(contents.length);
       setPlans(planList);
       setSavedOffersCount(offers.length);
       setMetrics(metricRows);
+      setCampaignsCount(campaignList.length);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to load dashboard metrics.');
     } finally {
@@ -105,10 +109,11 @@ export function DashboardPage() {
         productsCount,
         savedContentCount,
         plans,
+        campaignsCount,
         savedOffersCount,
         analytics,
       }),
-    [business, productsCount, savedContentCount, plans, savedOffersCount, analytics]
+    [business, productsCount, savedContentCount, plans, campaignsCount, savedOffersCount, analytics]
   );
 
   const revenueChartData = useMemo(
@@ -207,18 +212,20 @@ export function DashboardPage() {
         />
         <StatCard
           label="Saved AI Assets"
-          value={savedContentCount + plans.length}
+          value={savedContentCount + plans.length + campaignsCount}
           icon={<Camera className="h-4 w-4" />}
           iconTone="ai"
-          subtitle={`${savedContentCount} kits · ${plans.length} weekly plans`}
+          subtitle={`${savedContentCount} kits · ${plans.length} plans · ${campaignsCount} campaigns`}
         />
         <StatCard
           label="Tracked Revenue"
-          value={formatINR(analytics.totalRevenue)}
+          value={analytics.totalCampaigns > 0 ? formatINR(analytics.totalRevenue) : '—'}
           icon={<IndianRupee className="h-4 w-4" />}
           iconTone="emerald"
           subtitle={
-            analytics.roas !== null
+            analytics.totalCampaigns === 0
+              ? 'No campaign metrics logged yet'
+              : analytics.roas !== null
               ? `${analytics.roas}x ROAS across ${analytics.totalCampaigns} logs`
               : `${analytics.totalCampaigns} campaign logs`
           }

@@ -25,11 +25,19 @@ export function calculateMarketingHealthScore(params: {
   productsCount: number;
   savedContentCount: number;
   plans: MarketingPlan[];
+  campaignsCount?: number;
   savedOffersCount: number;
   analytics: AnalyticsSummary;
 }): MarketingHealthReport {
-  const { business, productsCount, savedContentCount, plans, savedOffersCount, analytics } =
-    params;
+  const {
+    business,
+    productsCount,
+    savedContentCount,
+    plans,
+    campaignsCount = 0,
+    savedOffersCount,
+    analytics,
+  } = params;
 
   // 1. Content Consistency (0–25): completed autopilot days + saved AI content pieces
   const completedDays = plans.reduce(
@@ -55,12 +63,12 @@ export function calculateMarketingHealthScore(params: {
       : 0;
   const performanceScore = analytics.totalCampaigns === 0 ? 0 : Math.min(25, roasPts + purchasePts);
 
-  // 4. Marketing Activity (0–25): business profile (7) + products (6) + offers (6) + logged metrics (6)
+  // 4. Marketing Activity (0–25): business profile (7) + products (6) + offers/campaigns (6) + logged metrics (6)
   const profilePts = business ? 7 : 0;
   const productPts = Math.min(6, productsCount * 2);
-  const offerPts = Math.min(6, savedOffersCount * 3);
+  const offerOrCampaignPts = Math.min(6, (savedOffersCount + campaignsCount) * 2);
   const metricLogPts = Math.min(6, analytics.totalCampaigns * 2);
-  const activityScore = Math.min(25, profilePts + productPts + offerPts + metricLogPts);
+  const activityScore = Math.min(25, profilePts + productPts + offerOrCampaignPts + metricLogPts);
 
   const totalScore = Math.min(
     100,
@@ -111,8 +119,8 @@ export function calculateMarketingHealthScore(params: {
         label: 'Marketing Activity',
         score: activityScore,
         maxScore: 25,
-        formula: 'Business profile (7 pts) + Products (up to 6) + Smart Offers (up to 6) + Metric logs (up to 6).',
-        statusNote: `${productsCount} products · ${savedOffersCount} saved offers · ${analytics.totalCampaigns} metric logs`,
+        formula: 'Business profile (7 pts) + Products (up to 6) + Offers & Campaigns (up to 6) + Metric logs (up to 6).',
+        statusNote: `${productsCount} products · ${savedOffersCount} offers · ${campaignsCount} campaigns · ${analytics.totalCampaigns} metric logs`,
       },
     ],
   };
