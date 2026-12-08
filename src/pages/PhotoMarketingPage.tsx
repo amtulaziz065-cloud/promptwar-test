@@ -241,6 +241,7 @@ export function PhotoMarketingPage() {
       let savedImagePath = storedImagePath;
       if (uploadedFile && !savedImagePath) {
         savedImagePath = await uploadProductImage(user.id, uploadedFile);
+        setStoredImagePath(savedImagePath);
       }
 
       await saveContentItem(user.id, business.id, {

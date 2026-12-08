@@ -15,7 +15,7 @@ AI-powered marketing assistant built for Indian small businesses (cafés, bakeri
 ## Tech Stack
 - **Frontend**: React 18, TypeScript, Vite, Tailwind CSS, React Router, Recharts, Lucide React
 - **Backend & Storage**: Supabase Auth, PostgreSQL (with strict Row Level Security), Private Storage (`product-images`), Deno Edge Functions
-- **AI**: Google Gemini API (`gemini-2.5-flash`), called **only** from Supabase Edge Functions
+- **AI**: Google Gemini API (`gemini-3.5-flash-lite`), called **only** from Supabase Edge Functions
 - **Deployment**: Vercel (frontend) + Supabase (database & Edge Functions)
 
 ---

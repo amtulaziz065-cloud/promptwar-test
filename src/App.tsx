@@ -27,6 +27,8 @@ export function App() {
               <Routes>
                 <Route path="/" element={<LandingPage />} />
                 <Route path="/auth" element={<AuthPage />} />
+                <Route path="/login" element={<Navigate to="/auth" replace />} />
+                <Route path="/register" element={<Navigate to="/auth?mode=register" replace />} />
 
                 <Route element={<ProtectedRoute />}>
                   <Route path="/app" element={<AppShell />}>
