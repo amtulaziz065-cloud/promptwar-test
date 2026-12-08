@@ -37,7 +37,14 @@ export function ProtectedRoute() {
   }
 
   if (!user) {
-    return <Navigate to="/auth" state={{ from: location.pathname }} replace />;
+    const intendedPath = `${location.pathname}${location.search}`;
+    return (
+      <Navigate
+        to={`/login?redirect=${encodeURIComponent(intendedPath)}`}
+        state={{ from: intendedPath }}
+        replace
+      />
+    );
   }
 
   return <Outlet />;

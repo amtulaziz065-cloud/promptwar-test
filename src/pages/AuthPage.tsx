@@ -25,7 +25,13 @@ export function AuthPage() {
   const { user, configured } = useAuth();
   const { toast } = useToast();
 
-  const redirectTo = (location.state as { from?: string } | null)?.from || '/app/dashboard';
+  const redirectParam = searchParams.get('redirect');
+  const safeRedirectParam =
+    redirectParam && redirectParam.startsWith('/') && !redirectParam.startsWith('//')
+      ? redirectParam
+      : null;
+  const redirectTo =
+    (location.state as { from?: string } | null)?.from || safeRedirectParam || '/app/dashboard';
 
   useEffect(() => {
     if (user) {

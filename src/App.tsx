@@ -1,4 +1,5 @@
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { useEffect } from 'react';
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { AuthProvider } from '@/hooks/useAuth';
 import { BusinessProvider } from '@/hooks/useBusiness';
 import { ThemeProvider } from '@/hooks/useTheme';
@@ -17,6 +18,14 @@ import { ProductsPage } from '@/pages/ProductsPage';
 import { SettingsPage } from '@/pages/SettingsPage';
 import { SmartOffersPage } from '@/pages/SmartOffersPage';
 
+function ScrollToTop() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+  }, [pathname]);
+  return null;
+}
+
 export function App() {
   return (
     <ThemeProvider>
@@ -24,10 +33,11 @@ export function App() {
         <AuthProvider>
           <BusinessProvider>
             <BrowserRouter>
+              <ScrollToTop />
               <Routes>
                 <Route path="/" element={<LandingPage />} />
                 <Route path="/auth" element={<AuthPage />} />
-                <Route path="/login" element={<Navigate to="/auth" replace />} />
+                <Route path="/login" element={<AuthPage />} />
                 <Route path="/register" element={<Navigate to="/auth?mode=register" replace />} />
 
                 <Route element={<ProtectedRoute />}>

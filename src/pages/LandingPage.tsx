@@ -63,15 +63,15 @@ const FEATURES = [
 ];
 
 const FLOW_STEPS = [
-  'Business Profile',
-  'Product Upload',
-  'Photo-to-Marketing AI',
-  'Customer Finder',
-  '7-Day Autopilot',
-  'Smart Offers',
-  'Analytics',
-  'Marketing Doctor',
-];
+  { label: 'Business Profile', path: '/app/business' },
+  { label: 'Product Upload', path: '/app/products' },
+  { label: 'Photo-to-Marketing AI', path: '/app/photo-ai' },
+  { label: 'Customer Finder', path: '/app/customers' },
+  { label: '7-Day Autopilot', path: '/app/autopilot' },
+  { label: 'Smart Offers', path: '/app/offers' },
+  { label: 'Analytics', path: '/app/analytics' },
+  { label: 'Marketing Doctor', path: '/app/doctor' },
+] as const;
 
 function scrollToSection(sectionId: string) {
   const el = document.getElementById(sectionId);
@@ -201,17 +201,25 @@ export function LandingPage() {
               </Badge>
             </div>
 
-            <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
               {FLOW_STEPS.map((step, index) => (
-                <div
-                  key={step}
-                  className="rounded-md border border-line-subtle bg-surface-elevated/80 p-3 transition-colors hover:border-line-brand"
+                <Link
+                  key={step.path}
+                  to={step.path}
+                  aria-label={`Open ${step.label}`}
+                  className="group block cursor-pointer rounded-md border border-line-subtle bg-surface-elevated/80 p-3 transition-all duration-200 hover:-translate-y-0.5 hover:border-brand-500/70 hover:bg-surface-elevated hover:shadow-glow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
                 >
-                  <span className="tabular-nums text-[11px] font-semibold text-brand-600 dark:text-brand-400">
-                    0{index + 1}
-                  </span>
-                  <p className="mt-1 text-xs font-medium text-ink-primary">{step}</p>
-                </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="tabular-nums text-[11px] font-semibold text-brand-600 dark:text-brand-400">
+                      0{index + 1}
+                    </span>
+                    <ArrowRight
+                      className="h-3.5 w-3.5 text-ink-muted transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-brand-600 dark:group-hover:text-brand-400"
+                      aria-hidden="true"
+                    />
+                  </div>
+                  <p className="mt-1 text-xs font-medium text-ink-primary">{step.label}</p>
+                </Link>
               ))}
             </div>
           </Card>
