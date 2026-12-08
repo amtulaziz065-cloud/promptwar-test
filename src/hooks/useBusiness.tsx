@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { useAuth } from './useAuth';
+import { getErrorMessage } from '@/lib/errors';
 import { fetchMyBusiness } from '@/services/businessService';
 import type { Business } from '@/types/database';
 
@@ -14,14 +15,16 @@ interface BusinessContextValue {
 const BusinessContext = createContext<BusinessContextValue | undefined>(undefined);
 
 export function BusinessProvider({ children }: { children: React.ReactNode }) {
-  const { user, configured } = useAuth();
+  const { user, session, loading: authLoading, configured } = useAuth();
   const [business, setBusiness] = useState<Business | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
 
   const refreshBusiness = useCallback(async () => {
-    if (!user || !configured) {
+    if (authLoading) return;
+    if (!user || !session || !configured) {
       setBusiness(null);
+      setError(null);
       setLoading(false);
       return;
     }
@@ -31,11 +34,12 @@ export function BusinessProvider({ children }: { children: React.ReactNode }) {
       const data = await fetchMyBusiness(user.id);
       setBusiness(data);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to load business profile.');
+      console.error('Business profile fetch error:', err);
+      setError(getErrorMessage(err, 'Unable to load business profile.'));
     } finally {
       setLoading(false);
     }
-  }, [user, configured]);
+  }, [user, session, authLoading, configured]);
 
   useEffect(() => {
     refreshBusiness();

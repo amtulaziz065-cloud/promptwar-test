@@ -16,7 +16,9 @@ export async function fetchMyBusiness(userId: string): Promise<Business | null> 
   const supabase = requireSupabase();
   const { data, error } = await supabase
     .from('businesses')
-    .select('*')
+    .select(
+      'id, user_id, name, category, location, description, contact, target_audience, monthly_marketing_budget, created_at, updated_at'
+    )
     .eq('user_id', userId)
     .order('created_at', { ascending: true })
     .limit(1)
@@ -29,9 +31,21 @@ export async function fetchMyBusiness(userId: string): Promise<Business | null> 
 export async function upsertBusiness(
   userId: string,
   payload: BusinessInput,
-  existingId?: string
+  existingId?: string,
+  userEmail = ''
 ): Promise<Business> {
   const supabase = requireSupabase();
+
+  // Ensure parent profile row exists if user signed up prior to migration trigger
+  const { error: profileError } = await supabase.from('profiles').upsert(
+    {
+      id: userId,
+      email: userEmail.trim().toLowerCase(),
+    },
+    { onConflict: 'id', ignoreDuplicates: true }
+  );
+  if (profileError) throw profileError;
+
   const record = {
     user_id: userId,
     name: sanitizeText(payload.name, 120),

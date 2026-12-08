@@ -4,6 +4,7 @@ import { Alert, Button, Card, CardContent, CardDescription, CardHeader, CardTitl
 import { useAuth } from '@/hooks/useAuth';
 import { useBusiness } from '@/hooks/useBusiness';
 import { useToast } from '@/hooks/useToast';
+import { getErrorMessage } from '@/lib/errors';
 import { formatINR } from '@/lib/formatters';
 import { parseNonNegativeNumber } from '@/lib/validators';
 import { upsertBusiness } from '@/services/businessService';
@@ -77,7 +78,8 @@ export function BusinessProfileForm() {
           target_audience: targetAudience,
           monthly_marketing_budget: parseNonNegativeNumber(budget, 0),
         },
-        business?.id
+        business?.id,
+        user.email || ''
       );
       setBusiness(saved);
       toast({
@@ -86,10 +88,11 @@ export function BusinessProfileForm() {
         description: `${saved.name} is saved securely.`,
       });
     } catch (err) {
+      console.error('Business profile save error:', err);
       toast({
         variant: 'error',
         title: 'Unable to save business profile',
-        description: err instanceof Error ? err.message : 'Please try again.',
+        description: getErrorMessage(err, 'Please try again.'),
       });
     } finally {
       setSaving(false);

@@ -56,6 +56,15 @@ create trigger on_auth_user_created
   after insert on auth.users
   for each row execute function public.handle_new_user();
 
+-- Backfill profiles for any auth users created before this migration ran
+insert into public.profiles (id, full_name, email)
+select
+  u.id,
+  coalesce(u.raw_user_meta_data ->> 'full_name', ''),
+  coalesce(u.email, '')
+from auth.users u
+on conflict (id) do nothing;
+
 -- 2. businesses
 create table if not exists public.businesses (
   id uuid primary key default gen_random_uuid(),
