@@ -631,7 +631,22 @@ export function SmartOffersPage() {
                     {offer.ai_risks}
                   </p>
                 )}
-                <div className="flex justify-end border-t border-line-subtle pt-3">
+                <div className="flex items-center justify-between border-t border-line-subtle pt-3">
+                  <Button
+                    variant="ai"
+                    size="sm"
+                    pill
+                    leftIcon={<MessageCircle className="h-3.5 w-3.5" />}
+                    onClick={() => {
+                      setWaTitle(offer.title);
+                      setWaMessage(
+                        `Special offer from ${business.name}! 🎉\n\n${offer.title} — ${offer.objective}.\n\nReply now to claim this offer!`
+                      );
+                      setWaOpen(true);
+                    }}
+                  >
+                    wa.me
+                  </Button>
                   <Button
                     variant="ghost"
                     size="sm"

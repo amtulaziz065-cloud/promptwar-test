@@ -1,12 +1,14 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   AlertTriangle,
+  BookmarkCheck,
   Copy,
   MessageCircle,
   RefreshCw,
   Sparkles,
   Store,
+  Trash2,
   Users,
 } from 'lucide-react';
 import { PageHeader } from '@/components/layout';
@@ -23,34 +25,76 @@ import {
   SkeletonCard,
 } from '@/components/ui';
 import { WhatsAppShareModal } from '@/features/whatsapp-assistant/WhatsAppShareModal';
+import { useAuth } from '@/hooks/useAuth';
 import { useBusiness } from '@/hooks/useBusiness';
 import { useToast } from '@/hooks/useToast';
+import { cn } from '@/lib/cn';
+import { formatDate } from '@/lib/formatters';
 import { generateCustomerSegments } from '@/services/aiService';
+import {
+  deleteCustomerSegmentSet,
+  fetchCustomerSegmentSets,
+  saveCustomerSegmentSet,
+} from '@/services/customerSegmentService';
 import { fetchProducts } from '@/services/productService';
 import type { CustomerSegment } from '@/types/ai';
-import type { Product } from '@/types/database';
+import type { CustomerSegmentSet, Product } from '@/types/database';
 
 export function CustomerFinderPage() {
+  const { user } = useAuth();
   const { business, loading: businessLoading } = useBusiness();
   const { toast } = useToast();
 
   const [products, setProducts] = useState<Product[]>([]);
+  const [savedSets, setSavedSets] = useState<CustomerSegmentSet[]>([]);
+  const [activeSetId, setActiveSetId] = useState<string | null>(null);
+  const [loadingSaved, setLoadingSaved] = useState(false);
+
   const [focusGoal, setFocusGoal] = useState('');
   const [segments, setSegments] = useState<CustomerSegment[]>([]);
   const [generating, setGenerating] = useState(false);
+  const [saving, setSaving] = useState(false);
 
   const [waOpen, setWaOpen] = useState(false);
   const [waMessage, setWaMessage] = useState('');
   const [waTitle, setWaTitle] = useState('');
 
-  useEffect(() => {
+  const initializedBusinessRef = useRef<string | null>(null);
+
+  const loadWorkspace = useCallback(async () => {
     if (!business) return;
-    fetchProducts(business.id)
-      .then(setProducts)
-      .catch(() => {
-        // Non-blocking: segments still work from business profile alone
+    setLoadingSaved(true);
+    try {
+      const [prodList, setList] = await Promise.all([
+        fetchProducts(business.id).catch(() => [] as Product[]),
+        fetchCustomerSegmentSets(business.id),
+      ]);
+      setProducts(prodList);
+      setSavedSets(setList);
+
+      if (initializedBusinessRef.current !== business.id) {
+        initializedBusinessRef.current = business.id;
+        if (setList.length > 0) {
+          const latest = setList[0];
+          setActiveSetId(latest.id);
+          setFocusGoal(latest.focus_goal);
+          setSegments(Array.isArray(latest.segments) ? latest.segments : []);
+        }
+      }
+    } catch (err) {
+      toast({
+        variant: 'error',
+        title: 'Unable to load saved segments',
+        description: err instanceof Error ? err.message : 'Please try again.',
       });
-  }, [business]);
+    } finally {
+      setLoadingSaved(false);
+    }
+  }, [business, toast]);
+
+  useEffect(() => {
+    loadWorkspace();
+  }, [loadWorkspace]);
 
   const handleGenerate = async (e?: React.FormEvent) => {
     e?.preventDefault();
@@ -72,6 +116,7 @@ export function CustomerFinderPage() {
         })),
         focusGoal: focusGoal.trim() || undefined,
       });
+      setActiveSetId(null);
       setSegments(res.segments);
       toast({ variant: 'success', title: 'Customer segment hypotheses generated' });
     } catch (err) {
@@ -82,6 +127,47 @@ export function CustomerFinderPage() {
       });
     } finally {
       setGenerating(false);
+    }
+  };
+
+  const handleSaveSet = async () => {
+    if (!user || !business || segments.length === 0) return;
+    setSaving(true);
+    try {
+      const saved = await saveCustomerSegmentSet(user.id, business.id, {
+        focus_goal: focusGoal.trim() || 'General audience hypotheses',
+        segments,
+      });
+      setSavedSets((prev) => [saved, ...prev]);
+      setActiveSetId(saved.id);
+      toast({ variant: 'success', title: 'Customer segments saved to Supabase' });
+    } catch (err) {
+      toast({
+        variant: 'error',
+        title: 'Could not save segments',
+        description: err instanceof Error ? err.message : 'Please try again.',
+      });
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleDeleteSet = async (id: string) => {
+    if (!user) return;
+    try {
+      await deleteCustomerSegmentSet(user.id, id);
+      setSavedSets((prev) => prev.filter((item) => item.id !== id));
+      if (activeSetId === id) {
+        setActiveSetId(null);
+        setSegments([]);
+      }
+      toast({ variant: 'success', title: 'Saved segment set deleted' });
+    } catch (err) {
+      toast({
+        variant: 'error',
+        title: 'Delete failed',
+        description: err instanceof Error ? err.message : 'Could not delete segment set.',
+      });
     }
   };
 
@@ -130,6 +216,18 @@ export function CustomerFinderPage() {
         title="Customer Finder"
         description={`Audience segmentation for ${business.name} (${business.location})`}
         badge={<Badge variant="ai">AI Hypotheses</Badge>}
+        actions={
+          segments.length > 0 && !activeSetId ? (
+            <Button
+              pill
+              isLoading={saving}
+              leftIcon={<BookmarkCheck className="h-4 w-4" />}
+              onClick={handleSaveSet}
+            >
+              Save Segments
+            </Button>
+          ) : undefined
+        }
       />
 
       <Alert variant="warning" title="AI-generated hypotheses, not verified customer data">
@@ -164,7 +262,44 @@ export function CustomerFinderPage() {
         </form>
       </Card>
 
-      {generating ? (
+      {savedSets.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-xs font-medium text-ink-muted">Saved analyses:</span>
+          {savedSets.map((item) => (
+            <div
+              key={item.id}
+              className={cn(
+                'inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs transition-colors',
+                activeSetId === item.id
+                  ? 'border-line-brand bg-brand-500/15 text-ink-primary'
+                  : 'border-line-subtle bg-surface-card text-ink-secondary hover:border-line-strong'
+              )}
+            >
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveSetId(item.id);
+                  setFocusGoal(item.focus_goal);
+                  setSegments(Array.isArray(item.segments) ? item.segments : []);
+                }}
+                className="font-medium"
+              >
+                {item.focus_goal} ({formatDate(item.created_at)})
+              </button>
+              <button
+                type="button"
+                aria-label={`Delete ${item.focus_goal}`}
+                onClick={() => handleDeleteSet(item.id)}
+                className="rounded-full p-0.5 text-ink-muted hover:text-status-danger"
+              >
+                <Trash2 className="h-3 w-3" />
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {generating || loadingSaved ? (
         <div className="grid gap-4 md:grid-cols-2">
           <SkeletonCard lines={5} />
           <SkeletonCard lines={5} />

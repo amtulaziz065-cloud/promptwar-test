@@ -143,3 +143,23 @@ export interface SavedOffer {
   created_at: string;
   updated_at: string;
 }
+
+export interface CustomerSegmentItem {
+  name: string;
+  age_range: string;
+  interests: string[];
+  motivations: string[];
+  concerns: string[];
+  best_platform: string;
+  recommended_message: string;
+}
+
+export interface CustomerSegmentSet {
+  id: string;
+  business_id: string;
+  user_id: string;
+  focus_goal: string;
+  segments: CustomerSegmentItem[];
+  created_at: string;
+  updated_at: string;
+}

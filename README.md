@@ -45,6 +45,7 @@ In your Supabase Dashboard → **SQL Editor**, run the migration files in exact 
 1. `supabase/migrations/0001_initial_schema.sql`
 2. `supabase/migrations/0002_rls_policies.sql`
 3. `supabase/migrations/0003_storage_buckets.sql`
+4. `supabase/migrations/0004_customer_segments.sql`
 
 ### 4. Set Gemini Secret & Deploy Edge Functions
 Install the [Supabase CLI](https://supabase.com/docs/guides/cli), authenticate, link your project, set `GEMINI_API_KEY` as a server-side secret, and deploy all 5 Edge Functions:

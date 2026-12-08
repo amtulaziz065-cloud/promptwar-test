@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   BookmarkCheck,
@@ -81,6 +81,8 @@ export function AutopilotPage() {
   const [waTitle, setWaTitle] = useState('');
   const [waOpen, setWaOpen] = useState(false);
 
+  const initializedBusinessRef = useRef<string | null>(null);
+
   const loadData = useCallback(async () => {
     if (!business) return;
     setLoadingPlans(true);
@@ -91,14 +93,17 @@ export function AutopilotPage() {
       ]);
       setProducts(prodList);
       setSavedPlans(planList);
-      if (planList.length > 0 && days.length === 0) {
-        const latest = planList[0];
-        setActivePlanId(latest.id);
-        setTitle(latest.title);
-        setGoal(latest.goal);
-        setLanguage((latest.language as SupportedLanguage) || 'English');
-        setSelectedProductId(latest.product_id || '');
-        setDays(Array.isArray(latest.days) ? latest.days : []);
+      if (initializedBusinessRef.current !== business.id) {
+        initializedBusinessRef.current = business.id;
+        if (planList.length > 0) {
+          const latest = planList[0];
+          setActivePlanId(latest.id);
+          setTitle(latest.title);
+          setGoal(latest.goal);
+          setLanguage((latest.language as SupportedLanguage) || 'English');
+          setSelectedProductId(latest.product_id || '');
+          setDays(Array.isArray(latest.days) ? latest.days : []);
+        }
       }
     } catch (err) {
       toast({
@@ -109,7 +114,7 @@ export function AutopilotPage() {
     } finally {
       setLoadingPlans(false);
     }
-  }, [business, toast, days.length]);
+  }, [business, toast]);
 
   useEffect(() => {
     loadData();
