@@ -164,3 +164,61 @@ export function simulateAllOffers(input: OfferSimulationInput): SimulatedOffer[]
     }),
   ];
 }
+
+export interface DiscountScenarioRow {
+  discountPct: number;
+  discountedSellingPrice: number;
+  expectedQuantity: number;
+  revenue: number;
+  totalProductCost: number;
+  promoBudget: number;
+  totalCost: number;
+  profit: number;
+  profitMarginPct: number;
+  isProfitable: boolean;
+  isLoss: boolean;
+}
+
+/**
+ * Deterministic side-by-side comparison across discount percentages (5%..30% + custom %).
+ * Performs all revenue, total cost, profit, and profit-margin math strictly in code.
+ */
+export function simulateDiscountScenarios(params: {
+  sellingPrice: number;
+  productCost: number;
+  expectedQuantity: number;
+  budget: number;
+  customDiscountPct: number;
+}): DiscountScenarioRow[] {
+  const selling = Math.max(0, params.sellingPrice);
+  const cost = Math.max(0, params.productCost);
+  const qty = Math.max(0, Math.floor(params.expectedQuantity));
+  const budget = Math.max(0, params.budget);
+  const custom = Math.min(95, Math.max(0, Math.round(params.customDiscountPct)));
+
+  const tiers = Array.from(new Set([5, 10, 15, 20, 25, 30, custom])).sort((a, b) => a - b);
+
+  return tiers.map((pct) => {
+    const discountedSellingPrice = round2(selling * (1 - pct / 100));
+    const revenue = round2(discountedSellingPrice * qty);
+    const totalProductCost = round2(cost * qty);
+    const totalCost = round2(totalProductCost + budget);
+    const profit = round2(revenue - totalCost);
+    const profitMarginPct = revenue > 0 ? round2((profit / revenue) * 100) : 0;
+    const isLoss = profit < 0 || discountedSellingPrice < cost;
+
+    return {
+      discountPct: pct,
+      discountedSellingPrice,
+      expectedQuantity: qty,
+      revenue,
+      totalProductCost,
+      promoBudget: round2(budget),
+      totalCost,
+      profit,
+      profitMarginPct,
+      isProfitable: !isLoss && profit > 0,
+      isLoss,
+    };
+  });
+}

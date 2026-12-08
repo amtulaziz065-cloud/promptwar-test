@@ -1,9 +1,10 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   AlertTriangle,
   BookmarkCheck,
   Copy,
+  Filter,
   MessageCircle,
   RefreshCw,
   Sparkles,
@@ -22,6 +23,7 @@ import {
   CardTitle,
   EmptyState,
   Input,
+  Select,
   SkeletonCard,
 } from '@/components/ui';
 import { WhatsAppShareModal } from '@/features/whatsapp-assistant/WhatsAppShareModal';
@@ -50,7 +52,17 @@ export function CustomerFinderPage() {
   const [activeSetId, setActiveSetId] = useState<string | null>(null);
   const [loadingSaved, setLoadingSaved] = useState(false);
 
+  // Discovery targeting filters
+  const [filterLocation, setFilterLocation] = useState('');
+  const [filterProductCategory, setFilterProductCategory] = useState('');
+  const [filterInterests, setFilterInterests] = useState('');
+  const [filterTargetAudience, setFilterTargetAudience] = useState('');
   const [focusGoal, setFocusGoal] = useState('');
+
+  // Client-side filter over displayed segments
+  const [platformFilter, setPlatformFilter] = useState('all');
+  const [keywordFilter, setKeywordFilter] = useState('');
+
   const [segments, setSegments] = useState<CustomerSegment[]>([]);
   const [generating, setGenerating] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -74,6 +86,9 @@ export function CustomerFinderPage() {
 
       if (initializedBusinessRef.current !== business.id) {
         initializedBusinessRef.current = business.id;
+        setFilterLocation(business.location || '');
+        setFilterTargetAudience(business.target_audience || '');
+        setFilterProductCategory(business.category || '');
         if (setList.length > 0) {
           const latest = setList[0];
           setActiveSetId(latest.id);
@@ -96,6 +111,43 @@ export function CustomerFinderPage() {
     loadWorkspace();
   }, [loadWorkspace]);
 
+  const categoryOptions = useMemo(() => {
+    const set = new Set<string>();
+    if (business?.category) set.add(business.category);
+    for (const p of products) {
+      if (p.category) set.add(p.category);
+    }
+    return [
+      { value: '', label: 'All Categories' },
+      ...Array.from(set).map((c) => ({ value: c, label: c })),
+    ];
+  }, [business?.category, products]);
+
+  const displayedSegments = useMemo(() => {
+    const q = keywordFilter.trim().toLowerCase();
+    return segments.filter((seg) => {
+      if (
+        platformFilter !== 'all' &&
+        !seg.best_platform.toLowerCase().includes(platformFilter.toLowerCase())
+      ) {
+        return false;
+      }
+      if (!q) return true;
+      const haystack = [
+        seg.name,
+        seg.age_range,
+        seg.best_platform,
+        seg.recommended_message,
+        ...seg.interests,
+        ...seg.motivations,
+        ...seg.concerns,
+      ]
+        .join(' ')
+        .toLowerCase();
+      return haystack.includes(q);
+    });
+  }, [segments, platformFilter, keywordFilter]);
+
   const handleGenerate = async (e?: React.FormEvent) => {
     e?.preventDefault();
     if (!business) return;
@@ -114,6 +166,12 @@ export function CustomerFinderPage() {
           price: p.price,
           category: p.category,
         })),
+        filters: {
+          location: filterLocation.trim() || undefined,
+          interests: filterInterests.trim() || undefined,
+          productCategory: filterProductCategory.trim() || undefined,
+          targetAudience: filterTargetAudience.trim() || undefined,
+        },
         focusGoal: focusGoal.trim() || undefined,
       });
       setActiveSetId(null);
@@ -133,9 +191,16 @@ export function CustomerFinderPage() {
   const handleSaveSet = async () => {
     if (!user || !business || segments.length === 0) return;
     setSaving(true);
+    const labelSummary = [
+      focusGoal.trim() || filterProductCategory.trim() || 'Audience Hypotheses',
+      filterLocation.trim(),
+    ]
+      .filter(Boolean)
+      .join(' · ');
+
     try {
       const saved = await saveCustomerSegmentSet(user.id, business.id, {
-        focus_goal: focusGoal.trim() || 'General audience hypotheses',
+        focus_goal: labelSummary,
         segments,
       });
       setSavedSets((prev) => [saved, ...prev]);
@@ -231,34 +296,63 @@ export function CustomerFinderPage() {
       />
 
       <Alert variant="warning" title="AI-generated hypotheses, not verified customer data">
-        Use these segments as starting ideas to test with real posts and WhatsApp enquiries. Validate
-        actual customer responses in your Analytics dashboard.
+        These segments represent aggregate buyer hypotheses — never real individuals or scraped contact
+        details. Validate actual responses in your Analytics dashboard.
       </Alert>
 
       <Card glow padding="lg">
-        <form onSubmit={handleGenerate} className="flex flex-col gap-3 sm:flex-row sm:items-end">
-          <div className="flex-1">
+        <form onSubmit={handleGenerate} className="space-y-4">
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <Input
-              label="Optional Focus or Occasion"
-              placeholder="e.g. Office lunch crowd, weekend families, wedding gifting..."
-              value={focusGoal}
-              onChange={(e) => setFocusGoal(e.target.value)}
+              label="Location"
+              placeholder="e.g. Indiranagar, Bengaluru"
+              value={filterLocation}
+              onChange={(e) => setFilterLocation(e.target.value)}
+            />
+            <Select
+              label="Product Category"
+              value={filterProductCategory}
+              onChange={(e) => setFilterProductCategory(e.target.value)}
+              options={categoryOptions}
+            />
+            <Input
+              label="Interests"
+              placeholder="e.g. Specialty coffee, gifting, festive sweets"
+              value={filterInterests}
+              onChange={(e) => setFilterInterests(e.target.value)}
+            />
+            <Input
+              label="Target Audience"
+              placeholder="e.g. Young professionals, families"
+              value={filterTargetAudience}
+              onChange={(e) => setFilterTargetAudience(e.target.value)}
             />
           </div>
-          <Button
-            type="submit"
-            pill
-            isLoading={generating}
-            leftIcon={
-              segments.length > 0 ? (
-                <RefreshCw className="h-4 w-4" />
-              ) : (
-                <Sparkles className="h-4 w-4" />
-              )
-            }
-          >
-            {segments.length > 0 ? 'Regenerate Segments' : 'Find Customer Segments'}
-          </Button>
+
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+            <div className="flex-1">
+              <Input
+                label="Campaign Focus / Occasion (optional)"
+                placeholder="e.g. Office lunch crowd, weekend walk-ins, Diwali gifting..."
+                value={focusGoal}
+                onChange={(e) => setFocusGoal(e.target.value)}
+              />
+            </div>
+            <Button
+              type="submit"
+              pill
+              isLoading={generating}
+              leftIcon={
+                segments.length > 0 ? (
+                  <RefreshCw className="h-4 w-4" />
+                ) : (
+                  <Sparkles className="h-4 w-4" />
+                )
+              }
+            >
+              {segments.length > 0 ? 'Regenerate Segments' : 'Find Customer Segments'}
+            </Button>
+          </div>
         </form>
       </Card>
 
@@ -299,6 +393,36 @@ export function CustomerFinderPage() {
         </div>
       )}
 
+      {segments.length > 0 && (
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="flex items-center gap-1.5 text-xs font-medium text-ink-muted">
+            <Filter className="h-3.5 w-3.5" />
+            Filter results:
+          </div>
+          <div className="w-44">
+            <Select
+              aria-label="Filter segments by platform"
+              value={platformFilter}
+              onChange={(e) => setPlatformFilter(e.target.value)}
+              options={[
+                { value: 'all', label: 'All Platforms' },
+                { value: 'Instagram', label: 'Instagram' },
+                { value: 'WhatsApp', label: 'WhatsApp' },
+                { value: 'Facebook', label: 'Facebook' },
+              ]}
+            />
+          </div>
+          <div className="w-full max-w-xs">
+            <Input
+              pill
+              placeholder="Filter by interest, age, or keyword..."
+              value={keywordFilter}
+              onChange={(e) => setKeywordFilter(e.target.value)}
+            />
+          </div>
+        </div>
+      )}
+
       {generating || loadingSaved ? (
         <div className="grid gap-4 md:grid-cols-2">
           <SkeletonCard lines={5} />
@@ -306,15 +430,19 @@ export function CustomerFinderPage() {
           <SkeletonCard lines={5} />
           <SkeletonCard lines={5} />
         </div>
-      ) : segments.length === 0 ? (
+      ) : displayedSegments.length === 0 ? (
         <EmptyState
           icon={<Users className="h-5 w-5" />}
-          title="Generate your first customer segment hypotheses"
-          description="Click Find Customer Segments above to explore 4 local buyer profiles with motivations, price/trust concerns, and ready-to-send outreach copy."
+          title={segments.length === 0 ? 'Generate your first customer segment hypotheses' : 'No matching segments'}
+          description={
+            segments.length === 0
+              ? 'Set your location, product category, interests, and target audience above, then click Find Customer Segments.'
+              : 'Clear or adjust your filter keywords above.'
+          }
         />
       ) : (
         <div className="grid gap-5 md:grid-cols-2">
-          {segments.map((seg, idx) => (
+          {displayedSegments.map((seg, idx) => (
             <Card key={`${seg.name}-${idx}`} interactive padding="lg" className="flex flex-col justify-between">
               <div>
                 <CardHeader className="mb-3">

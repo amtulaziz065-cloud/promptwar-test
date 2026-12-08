@@ -37,6 +37,11 @@ Deno.serve(async (req: Request) => {
     const targetAudience = sanitizeStr(body.business?.target_audience, 500);
     const focusGoal = sanitizeStr(body.focusGoal, 300);
 
+    const filterLocation = sanitizeStr(body.filters?.location, 120) || businessLocation;
+    const filterInterests = sanitizeStr(body.filters?.interests, 300);
+    const filterCategory = sanitizeStr(body.filters?.productCategory, 100) || businessCategory;
+    const filterAudience = sanitizeStr(body.filters?.targetAudience, 300) || targetAudience;
+
     const productsList = Array.isArray(body.products)
       ? body.products
           .slice(0, 12)
@@ -54,6 +59,7 @@ Deno.serve(async (req: Request) => {
     const systemInstruction = `You are MarketMate AI, an Indian small-business customer researcher.
 Generate 4 distinct, realistic customer segment hypotheses for this business.
 Important: Frame insights practically for Indian neighbourhoods, spending habits, WhatsApp/Instagram usage, and price sensitivity.
+PRIVACY RULE: Never invent real people's names, phone numbers, email addresses, social media handles, or home addresses. Only produce aggregate demographic/behavioral segment hypotheses.
 Return ONLY valid JSON:
 {
   "segments": [
@@ -71,7 +77,10 @@ Return ONLY valid JSON:
 
     const prompt = `Business: ${businessName} (${businessCategory}) in ${businessLocation}
 Description: ${businessDescription}
-Owner's Current Target Audience Notes: ${targetAudience || 'Not specified'}
+Target Location Filter: ${filterLocation || 'Local city'}
+Product Category Filter: ${filterCategory || 'All offerings'}
+Interests Filter: ${filterInterests || 'General local shopping'}
+Target Audience Filter: ${filterAudience || 'Not specified'}
 Catalog Highlights: ${productsList.length > 0 ? productsList.join('; ') : 'General offerings'}
 Additional Focus: ${focusGoal || 'Identify highest-converting local customer groups'}
 

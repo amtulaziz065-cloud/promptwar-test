@@ -87,8 +87,11 @@ export function WhatsAppShareModal({
           onChange={(e) => setMessage(e.target.value)}
         />
         <div className="rounded-md border border-line-subtle bg-surface-elevated p-3 text-[11px] text-ink-muted break-all">
-          <span className="font-semibold text-ink-secondary">Generated link: </span>
+          <span className="font-semibold text-ink-secondary">Click-to-chat link: </span>
           {shareUrl}
+          <p className="mt-1.5 text-ink-secondary">
+            Clicking <strong>Share via wa.me</strong> opens WhatsApp in a new tab so you can review and send manually — messages are never sent automatically.
+          </p>
         </div>
       </div>
     </Modal>

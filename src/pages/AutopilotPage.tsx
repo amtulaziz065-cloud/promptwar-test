@@ -6,6 +6,7 @@ import {
   CheckCircle2,
   Circle,
   Copy,
+  ListChecks,
   MessageCircle,
   Pencil,
   RefreshCw,
@@ -27,8 +28,10 @@ import {
   Modal,
   Select,
   SkeletonCard,
+  Tabs,
   Textarea,
 } from '@/components/ui';
+import { CampaignStrategiesPanel } from '@/features/autopilot/CampaignStrategiesPanel';
 import { WhatsAppShareModal } from '@/features/whatsapp-assistant/WhatsAppShareModal';
 import { useAuth } from '@/hooks/useAuth';
 import { useBusiness } from '@/hooks/useBusiness';
@@ -73,6 +76,7 @@ export function AutopilotPage() {
   const [generating, setGenerating] = useState(false);
   const [regeneratingDay, setRegeneratingDay] = useState<number | null>(null);
   const [saving, setSaving] = useState(false);
+  const [activeTab, setActiveTab] = useState<'calendar' | 'strategies'>('calendar');
 
   // Edit day modal
   const [editingDay, setEditingDay] = useState<AutopilotDay | null>(null);
@@ -318,23 +322,46 @@ export function AutopilotPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="7-Day Marketing Autopilot"
-        description="Plan an entire week in seconds — edit, regenerate individual days, mark complete, and share on WhatsApp."
-        badge={<Badge variant="brand">Weekly Planner</Badge>}
+        title="Marketing Autopilot"
+        description="Build campaign strategies with status tracking and a 7-day social & WhatsApp calendar."
+        badge={<Badge variant="brand">AI Planner</Badge>}
         actions={
-          days.length > 0 ? (
-            <Button
-              pill
-              isLoading={saving}
-              leftIcon={<BookmarkCheck className="h-4 w-4" />}
-              onClick={handleSavePlan}
-            >
-              {activePlanId ? 'Save Changes' : 'Save 7-Day Plan'}
-            </Button>
-          ) : undefined
+          <div className="flex flex-wrap items-center gap-2.5">
+            <Tabs
+              activeId={activeTab}
+              onChange={(id) => setActiveTab(id as 'calendar' | 'strategies')}
+              items={[
+                { id: 'calendar', label: '7-Day Calendar', icon: <CalendarDays className="h-3.5 w-3.5" /> },
+                { id: 'strategies', label: 'Campaign Strategies', icon: <ListChecks className="h-3.5 w-3.5" /> },
+              ]}
+            />
+            {activeTab === 'calendar' && days.length > 0 && (
+              <Button
+                pill
+                isLoading={saving}
+                leftIcon={<BookmarkCheck className="h-4 w-4" />}
+                onClick={handleSavePlan}
+              >
+                {activePlanId ? 'Save Changes' : 'Save 7-Day Plan'}
+              </Button>
+            )}
+          </div>
         }
       />
 
+      {activeTab === 'strategies' ? (
+        <CampaignStrategiesPanel
+          business={business}
+          products={products}
+          language={language}
+          onOpenWhatsApp={(titleText, msgText) => {
+            setWaTitle(titleText);
+            setWaMessage(msgText);
+            setWaOpen(true);
+          }}
+        />
+      ) : (
+        <>
       {/* Generator Controls */}
       <Card glow padding="lg">
         <form onSubmit={handleGeneratePlan} className="grid gap-4 md:grid-cols-12 md:items-end">
@@ -579,6 +606,8 @@ export function AutopilotPage() {
             </Card>
           ))}
         </div>
+      )}
+        </>
       )}
 
       {/* Edit Day Modal */}

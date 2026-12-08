@@ -47,6 +47,9 @@ export interface Campaign {
   status: CampaignStatus;
   objective: string;
   budget: number;
+  description: string;
+  promotional_message: string;
+  action_steps: string[];
   created_at: string;
   updated_at: string;
 }

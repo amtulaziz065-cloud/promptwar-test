@@ -25,13 +25,21 @@ export interface PhotoMarketingResult {
 }
 
 export interface AutopilotGenerateRequest {
-  mode: 'full' | 'single_day';
+  mode: 'full' | 'single_day' | 'strategy';
   goal: string;
   language: SupportedLanguage;
+  platform?: string;
   business?: Pick<Business, 'name' | 'category' | 'location' | 'description' | 'target_audience'>;
   product?: Pick<Product, 'name' | 'price'> | null;
   dayNumber?: number;
   otherThemes?: string[];
+}
+
+export interface CampaignStrategyResult {
+  title: string;
+  description: string;
+  promotional_message: string;
+  action_steps: string[];
 }
 
 export interface CustomerSegment {

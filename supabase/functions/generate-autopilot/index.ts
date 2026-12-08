@@ -44,7 +44,12 @@ Deno.serve(async (req: Request) => {
     const { user, adminClient } = await requireAuthenticatedUser(req);
     const body = await req.json();
 
-    const mode = body.mode === 'single_day' ? 'single_day' : 'full';
+    const mode =
+      body.mode === 'single_day'
+        ? 'single_day'
+        : body.mode === 'strategy'
+        ? 'strategy'
+        : 'full';
     const goal = sanitizeStr(body.goal, 400);
     if (goal.length < 3) {
       return errorResponse('Please specify a campaign goal (at least 3 characters).');
@@ -72,6 +77,45 @@ Target Audience: ${targetAudience || 'Local shoppers'}
 Featured Product: ${productName ? `${productName} (₹${productPrice})` : 'General store catalog'}
 Weekly Goal: ${goal}
 Language: ${language}`;
+
+    if (mode === 'strategy') {
+      const platform = sanitizeStr(body.platform || 'Instagram & WhatsApp', 60);
+      const strategyPrompt = `${contextBlock}
+Target Platform: ${platform}
+Generate a complete marketing campaign strategy in ${language}.
+Return ONLY valid JSON:
+{
+  "title": "Catchy campaign title",
+  "description": "2-3 sentence campaign strategy explaining who it targets and why it converts locally",
+  "promotional_message": "Ready-to-send promotional message for customers in ${language}",
+  "action_steps": [
+    "Step 1 concrete action",
+    "Step 2 concrete action",
+    "Step 3 concrete action",
+    "Step 4 concrete action"
+  ]
+}`;
+
+      const rawStrategy = await callGeminiJson<{
+        title?: string;
+        description?: string;
+        promotional_message?: string;
+        action_steps?: unknown[];
+      }>({
+        systemInstruction,
+        parts: [{ text: strategyPrompt }],
+        temperature: 0.75,
+      });
+
+      return jsonResponse({
+        title: sanitizeStr(rawStrategy.title || `${businessName || 'Local'} Growth Campaign`, 160),
+        description: sanitizeStr(rawStrategy.description || '', 1200),
+        promotional_message: sanitizeStr(rawStrategy.promotional_message || '', 2000),
+        action_steps: Array.isArray(rawStrategy.action_steps)
+          ? rawStrategy.action_steps.map((s) => sanitizeStr(String(s), 300)).filter(Boolean).slice(0, 8)
+          : [],
+      });
+    }
 
     if (mode === 'single_day') {
       const dayNumber = Math.min(7, Math.max(1, Math.round(Number(body.dayNumber) || 1)));

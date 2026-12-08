@@ -32,7 +32,7 @@ import { useBusiness } from '@/hooks/useBusiness';
 import { useToast } from '@/hooks/useToast';
 import { cn } from '@/lib/cn';
 import { formatDate, formatINR, formatPercent } from '@/lib/formatters';
-import { simulateAllOffers, type SimulatedOffer } from '@/lib/offerMath';
+import { simulateAllOffers, simulateDiscountScenarios, type SimulatedOffer } from '@/lib/offerMath';
 import { parseNonNegativeNumber } from '@/lib/validators';
 import { generateOfferAdvice } from '@/services/aiService';
 import { deleteSavedOffer, fetchSavedOffers, saveOffer } from '@/services/offerService';
@@ -145,6 +145,17 @@ export function SmartOffersPage() {
   );
 
   const lossCount = scenarios.filter((s) => s.is_loss).length;
+  const discountScenarios = useMemo(
+    () =>
+      simulateDiscountScenarios({
+        sellingPrice: parseNonNegativeNumber(sellingPrice, 0),
+        productCost: parseNonNegativeNumber(productCost, 0),
+        expectedQuantity: parseNonNegativeNumber(stock, 0),
+        budget: parseNonNegativeNumber(budget, 0),
+        customDiscountPct: parseNonNegativeNumber(discountPct, 15),
+      }),
+    [sellingPrice, productCost, stock, budget, discountPct]
+  );
   const bestScenario = useMemo(
     () =>
       scenarios.reduce((best, curr) =>
@@ -364,7 +375,7 @@ export function SmartOffersPage() {
                   onChange={(e) => setProductCost(e.target.value)}
                 />
                 <Input
-                  label="Available Stock (units)"
+                  label="Expected Sales Quantity (units)"
                   type="number"
                   min={0}
                   value={stock}
@@ -431,6 +442,76 @@ export function SmartOffersPage() {
 
           {/* Recharts Comparison */}
           <OfferComparisonChart scenarios={scenarios} />
+
+          {/* Deterministic Discount Scenario Comparison Table */}
+          <Card padding="none" className="overflow-hidden">
+            <CardHeader className="p-5 pb-3">
+              <div>
+                <CardTitle>Discount Scenario Comparison (Deterministic Code Math)</CardTitle>
+                <CardDescription>
+                  Compares discounted selling price, revenue, total cost (product cost + promo budget), net profit, and margin across discount tiers.
+                </CardDescription>
+              </div>
+              <Badge variant="brand">Read-Only Math</Badge>
+            </CardHeader>
+            <CardContent className="overflow-x-auto">
+              <table className="w-full min-w-[700px] text-left text-xs">
+                <thead className="border-y border-line-subtle bg-surface-elevated/60 text-[11px] uppercase tracking-wider text-ink-muted">
+                  <tr>
+                    <th className="px-4 py-3 font-semibold">Discount %</th>
+                    <th className="px-3 py-3 font-semibold">Discounted Price</th>
+                    <th className="px-3 py-3 font-semibold">Revenue</th>
+                    <th className="px-3 py-3 font-semibold">Total Cost</th>
+                    <th className="px-3 py-3 font-semibold">Net Profit</th>
+                    <th className="px-3 py-3 font-semibold">Profit Margin</th>
+                    <th className="px-4 py-3 text-right font-semibold">Status</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-line-subtle tabular-nums">
+                  {discountScenarios.map((row) => {
+                    const isSelected = row.discountPct === Math.round(parseNonNegativeNumber(discountPct, 15));
+                    return (
+                      <tr
+                        key={row.discountPct}
+                        className={cn(
+                          'transition-colors hover:bg-surface-elevated/40',
+                          isSelected && 'bg-brand-500/8'
+                        )}
+                      >
+                        <td className="px-4 py-3 font-semibold text-ink-primary">
+                          {row.discountPct}% {isSelected && <span className="text-[10px] text-brand-400">(Selected)</span>}
+                        </td>
+                        <td className="px-3 py-3 text-ink-primary">{formatINR(row.discountedSellingPrice)}</td>
+                        <td className="px-3 py-3 text-ink-primary">{formatINR(row.revenue)}</td>
+                        <td className="px-3 py-3 text-ink-secondary">{formatINR(row.totalCost)}</td>
+                        <td
+                          className={cn(
+                            'px-3 py-3 font-semibold',
+                            row.isLoss ? 'text-status-danger' : 'text-status-success'
+                          )}
+                        >
+                          {formatINR(row.profit)}
+                        </td>
+                        <td
+                          className={cn(
+                            'px-3 py-3 font-medium',
+                            row.isLoss ? 'text-status-danger' : 'text-brand-400'
+                          )}
+                        >
+                          {formatPercent(row.profitMarginPct)}
+                        </td>
+                        <td className="px-4 py-3 text-right">
+                          <Badge variant={row.isLoss ? 'danger' : row.isProfitable ? 'success' : 'warning'}>
+                            {row.isLoss ? 'Loss-making' : row.isProfitable ? 'Profitable' : 'Break-even'}
+                          </Badge>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </CardContent>
+          </Card>
 
           {/* 5 Offer Comparison Cards */}
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">

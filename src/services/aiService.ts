@@ -1,6 +1,7 @@
 import { requireSupabase } from '@/lib/supabase';
 import type {
   AutopilotGenerateRequest,
+  CampaignStrategyResult,
   CustomerSegment,
   MarketingDoctorRecommendation,
   OfferAdviceItem,
@@ -63,9 +64,24 @@ export async function regenerateAutopilotDay(
   });
 }
 
+export async function generateCampaignStrategy(
+  payload: Omit<AutopilotGenerateRequest, 'mode'>
+): Promise<CampaignStrategyResult> {
+  return invokeEdgeFunction<CampaignStrategyResult>('generate-autopilot', {
+    ...payload,
+    mode: 'strategy',
+  });
+}
+
 export async function generateCustomerSegments(payload: {
   business: Record<string, unknown>;
   products: Array<{ name: string; price: number; category: string }>;
+  filters?: {
+    location?: string;
+    interests?: string;
+    productCategory?: string;
+    targetAudience?: string;
+  };
   focusGoal?: string;
 }): Promise<{ segments: CustomerSegment[] }> {
   return invokeEdgeFunction<{ segments: CustomerSegment[] }>('customer-segments', payload);
