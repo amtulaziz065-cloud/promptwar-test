@@ -70,7 +70,8 @@ export function AuthPage() {
       toast({
         variant: 'error',
         title: 'Supabase not configured',
-        description: 'Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to .env.local first.',
+        description:
+          'Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to .env.local or your Vercel Environment Variables.',
       });
       return;
     }
@@ -149,7 +150,7 @@ export function AuthPage() {
         {!configured && (
           <Alert variant="warning" title="Supabase setup required" className="mt-5">
             Set <code>VITE_SUPABASE_URL</code> and <code>VITE_SUPABASE_ANON_KEY</code> in{' '}
-            <code>.env.local</code> to enable real authentication.
+            <code>.env.local</code> (or Vercel Environment Variables) to enable real authentication.
           </Alert>
         )}
 

@@ -11,11 +11,15 @@ export async function signUpWithEmail(params: {
   const cleanName = sanitizeText(params.fullName, 120);
   const cleanEmail = params.email.trim().toLowerCase();
 
+  const emailRedirectTo =
+    typeof window !== 'undefined' ? `${window.location.origin}/auth` : undefined;
+
   const { data, error } = await supabase.auth.signUp({
     email: cleanEmail,
     password: params.password,
     options: {
       data: { full_name: cleanName },
+      emailRedirectTo,
     },
   });
   if (error) throw error;

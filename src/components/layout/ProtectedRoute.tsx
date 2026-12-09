@@ -14,7 +14,8 @@ export function ProtectedRoute() {
             <p className="mt-1">
               Create a <code className="rounded bg-surface-elevated px-1.5 py-0.5">.env.local</code>{' '}
               file in the project root using{' '}
-              <code className="rounded bg-surface-elevated px-1.5 py-0.5">.env.example</code> and set{' '}
+              <code className="rounded bg-surface-elevated px-1.5 py-0.5">.env.example</code> (or add
+              them in Vercel Project Settings → Environment Variables) and set{' '}
               <code>VITE_SUPABASE_URL</code> and <code>VITE_SUPABASE_ANON_KEY</code>.
             </p>
           </Alert>
