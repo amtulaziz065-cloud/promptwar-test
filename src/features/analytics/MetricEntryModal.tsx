@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Button, Input, Modal, Select, Textarea } from '@/components/ui';
 import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/useToast';
+import { getErrorMessage } from '@/lib/errors';
 import { parseNonNegativeNumber } from '@/lib/validators';
 import { createCampaignMetric, updateCampaignMetric } from '@/services/analyticsService';
 import type { CampaignMetric } from '@/types/database';
@@ -122,7 +123,7 @@ export function MetricEntryModal({
       toast({
         variant: 'error',
         title: 'Failed to save metrics',
-        description: err instanceof Error ? err.message : 'Please try again.',
+        description: getErrorMessage(err, 'Please try again.'),
       });
     } finally {
       setSaving(false);

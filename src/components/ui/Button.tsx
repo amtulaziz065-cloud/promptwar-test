@@ -22,7 +22,7 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   ghost:
     'bg-transparent text-ink-secondary hover:bg-surface-elevated hover:text-ink-primary border border-transparent',
   ai:
-    'bg-brand-500/12 text-brand-300 border border-line-brand hover:bg-brand-500/20 hover:shadow-glow active:scale-[0.99]',
+    'bg-brand-500/12 text-brand-600 dark:text-brand-300 border border-line-brand hover:bg-brand-500/20 hover:shadow-glow active:scale-[0.99]',
   danger:
     'bg-status-danger-soft text-status-danger border border-status-danger/30 hover:bg-status-danger/20 active:scale-[0.99]',
 };

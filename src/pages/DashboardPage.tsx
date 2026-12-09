@@ -39,6 +39,7 @@ import {
 import { HealthScoreGauge } from '@/features/dashboard/HealthScoreGauge';
 import { useBusiness } from '@/hooks/useBusiness';
 import { summarizeCampaignMetrics } from '@/lib/analyticsMath';
+import { getErrorMessage } from '@/lib/errors';
 import { formatDate, formatINR } from '@/lib/formatters';
 import { calculateMarketingHealthScore } from '@/lib/healthScore';
 import { fetchCampaignMetrics } from '@/services/analyticsService';
@@ -91,7 +92,7 @@ export function DashboardPage() {
       setMetrics(metricRows);
       setCampaignsCount(campaignList.length);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to load dashboard metrics.');
+      setError(getErrorMessage(err, 'Unable to load dashboard metrics.'));
     } finally {
       setLoading(false);
     }
@@ -127,6 +128,11 @@ export function DashboardPage() {
           Spend: m.spend,
         })),
     [metrics]
+  );
+
+  const revenueSparkline = useMemo(
+    () => (revenueChartData.length >= 2 ? revenueChartData.map((d) => d.Revenue) : undefined),
+    [revenueChartData]
   );
 
   if (businessLoading || loading) {
@@ -222,6 +228,7 @@ export function DashboardPage() {
           value={analytics.totalCampaigns > 0 ? formatINR(analytics.totalRevenue) : '—'}
           icon={<IndianRupee className="h-4 w-4" />}
           iconTone="emerald"
+          sparkline={revenueSparkline}
           subtitle={
             analytics.totalCampaigns === 0
               ? 'No campaign metrics logged yet'
@@ -333,7 +340,7 @@ export function DashboardPage() {
                     to={item.to}
                     className="flex items-center gap-3 rounded-md border border-line-subtle bg-surface-elevated/60 p-3 transition-colors hover:border-line-brand hover:bg-surface-elevated"
                   >
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-line-brand bg-brand-500/12 text-brand-400">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-line-brand bg-brand-500/12 text-brand-600 dark:text-brand-400">
                       <Icon className="h-4 w-4" />
                     </span>
                     <div className="min-w-0">

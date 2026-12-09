@@ -26,6 +26,7 @@ import {
 } from '@/components/ui';
 import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/useToast';
+import { getErrorMessage } from '@/lib/errors';
 import { formatDate, formatINR } from '@/lib/formatters';
 import { parseNonNegativeNumber } from '@/lib/validators';
 import { generateCampaignStrategy } from '@/services/aiService';
@@ -102,7 +103,7 @@ export function CampaignStrategiesPanel({
       toast({
         variant: 'error',
         title: 'Unable to load campaign history',
-        description: err instanceof Error ? err.message : 'Please try again.',
+        description: getErrorMessage(err, 'Please try again.'),
       });
     } finally {
       setLoading(false);
@@ -147,7 +148,7 @@ export function CampaignStrategiesPanel({
       toast({
         variant: 'error',
         title: 'Strategy generation failed',
-        description: err instanceof Error ? err.message : 'Please try again.',
+        description: getErrorMessage(err, 'Please try again.'),
       });
     } finally {
       setGenerating(false);
@@ -190,7 +191,7 @@ export function CampaignStrategiesPanel({
       toast({
         variant: 'error',
         title: 'Failed to save campaign',
-        description: err instanceof Error ? err.message : 'Please try again.',
+        description: getErrorMessage(err, 'Please try again.'),
       });
     } finally {
       setSaving(false);
@@ -207,7 +208,7 @@ export function CampaignStrategiesPanel({
       toast({
         variant: 'error',
         title: 'Could not update status',
-        description: err instanceof Error ? err.message : 'Please try again.',
+        description: getErrorMessage(err, 'Please try again.'),
       });
     }
   };
@@ -222,7 +223,7 @@ export function CampaignStrategiesPanel({
       toast({
         variant: 'error',
         title: 'Delete failed',
-        description: err instanceof Error ? err.message : 'Please try again.',
+        description: getErrorMessage(err, 'Please try again.'),
       });
     }
   };
@@ -528,7 +529,7 @@ export function CampaignStrategiesPanel({
                   toast({
                     variant: 'error',
                     title: 'Update failed',
-                    description: err instanceof Error ? err.message : 'Please try again.',
+                    description: getErrorMessage(err, 'Please try again.'),
                   });
                 }
               }}

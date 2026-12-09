@@ -31,6 +31,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { useBusiness } from '@/hooks/useBusiness';
 import { useToast } from '@/hooks/useToast';
 import { cn } from '@/lib/cn';
+import { getErrorMessage } from '@/lib/errors';
 import { formatDate, formatINR, formatPercent } from '@/lib/formatters';
 import { simulateAllOffers, simulateDiscountScenarios, type SimulatedOffer } from '@/lib/offerMath';
 import { parseNonNegativeNumber } from '@/lib/validators';
@@ -96,7 +97,7 @@ export function SmartOffersPage() {
       toast({
         variant: 'error',
         title: 'Unable to load offers',
-        description: err instanceof Error ? err.message : 'Please try again.',
+        description: getErrorMessage(err, 'Please try again.'),
       });
     } finally {
       setLoadingSaved(false);
@@ -193,7 +194,7 @@ export function SmartOffersPage() {
       toast({
         variant: 'error',
         title: 'AI advice failed',
-        description: err instanceof Error ? err.message : 'Please try again.',
+        description: getErrorMessage(err, 'Please try again.'),
       });
     } finally {
       setLoadingAdvice(false);
@@ -227,7 +228,7 @@ export function SmartOffersPage() {
       toast({
         variant: 'error',
         title: 'Save failed',
-        description: err instanceof Error ? err.message : 'Could not save offer.',
+        description: getErrorMessage(err, 'Could not save offer.'),
       });
     } finally {
       setSavingType(null);
@@ -244,7 +245,7 @@ export function SmartOffersPage() {
       toast({
         variant: 'error',
         title: 'Delete failed',
-        description: err instanceof Error ? err.message : 'Could not delete offer.',
+        description: getErrorMessage(err, 'Could not delete offer.'),
       });
     }
   };

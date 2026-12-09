@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { NavLink } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
 import { APP_NAV_ITEMS, MOBILE_PRIMARY_TABS } from '@/config/navigation';
@@ -12,6 +13,15 @@ interface MobileNavProps {
 }
 
 export function MobileNav({ drawerOpen, onOpenDrawer, onCloseDrawer }: MobileNavProps) {
+  useEffect(() => {
+    if (!drawerOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onCloseDrawer();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [drawerOpen, onCloseDrawer]);
+
   return (
     <>
       {/* Sticky Bottom Quick-Nav Bar (Mobile only) */}
@@ -28,7 +38,7 @@ export function MobileNav({ drawerOpen, onOpenDrawer, onCloseDrawer }: MobileNav
               className={({ isActive }) =>
                 cn(
                   'flex flex-col items-center justify-center gap-1 rounded-md px-2.5 py-1 text-[10px] font-medium transition-colors',
-                  isActive ? 'text-brand-400' : 'text-ink-muted hover:text-ink-primary'
+                  isActive ? 'text-brand-600 dark:text-brand-400' : 'text-ink-muted hover:text-ink-primary'
                 )
               }
             >
@@ -41,6 +51,8 @@ export function MobileNav({ drawerOpen, onOpenDrawer, onCloseDrawer }: MobileNav
         <button
           type="button"
           onClick={onOpenDrawer}
+          aria-expanded={drawerOpen}
+          aria-label="Open more navigation options"
           className="flex flex-col items-center justify-center gap-1 rounded-md px-2.5 py-1 text-[10px] font-medium text-ink-muted hover:text-ink-primary"
         >
           <Menu className="h-4 w-4" />

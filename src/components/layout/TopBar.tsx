@@ -6,6 +6,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { useBusiness } from '@/hooks/useBusiness';
 import { useTheme } from '@/hooks/useTheme';
 import { useToast } from '@/hooks/useToast';
+import { getErrorMessage } from '@/lib/errors';
 import { Badge, Button } from '@/components/ui';
 
 interface TopBarProps {
@@ -49,7 +50,7 @@ export function TopBar({ onOpenMobileMenu }: TopBarProps) {
       toast({
         variant: 'error',
         title: 'Sign out failed',
-        description: err instanceof Error ? err.message : 'Please try again.',
+        description: getErrorMessage(err, 'Please try again.'),
       });
     }
   };

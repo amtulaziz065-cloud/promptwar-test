@@ -36,6 +36,7 @@ import { useBusiness } from '@/hooks/useBusiness';
 import { useToast } from '@/hooks/useToast';
 import { computeMetricRow, summarizeCampaignMetrics } from '@/lib/analyticsMath';
 import { cn } from '@/lib/cn';
+import { getErrorMessage } from '@/lib/errors';
 import { formatDate, formatINR, formatPercent } from '@/lib/formatters';
 import { deleteCampaignMetric, fetchCampaignMetrics } from '@/services/analyticsService';
 import type { CampaignMetric } from '@/types/database';
@@ -66,7 +67,7 @@ export function AnalyticsPage() {
       const list = await fetchCampaignMetrics(business.id);
       setRows(list);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to load campaign metrics.');
+      setError(getErrorMessage(err, 'Unable to load campaign metrics.'));
     } finally {
       setLoading(false);
     }
@@ -108,7 +109,7 @@ export function AnalyticsPage() {
       toast({
         variant: 'error',
         title: 'Delete failed',
-        description: err instanceof Error ? err.message : 'Please try again.',
+        description: getErrorMessage(err, 'Please try again.'),
       });
     } finally {
       setDeleting(false);

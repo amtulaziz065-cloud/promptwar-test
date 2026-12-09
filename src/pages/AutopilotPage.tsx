@@ -37,6 +37,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { useBusiness } from '@/hooks/useBusiness';
 import { useToast } from '@/hooks/useToast';
 import { cn } from '@/lib/cn';
+import { getErrorMessage } from '@/lib/errors';
 import { formatDate, formatINR } from '@/lib/formatters';
 import { generateAutopilotFull, regenerateAutopilotDay } from '@/services/aiService';
 import {
@@ -113,7 +114,7 @@ export function AutopilotPage() {
       toast({
         variant: 'error',
         title: 'Failed to load plans',
-        description: err instanceof Error ? err.message : 'Please try again.',
+        description: getErrorMessage(err, 'Please try again.'),
       });
     } finally {
       setLoadingPlans(false);
@@ -156,7 +157,7 @@ export function AutopilotPage() {
       toast({
         variant: 'error',
         title: 'Generation failed',
-        description: err instanceof Error ? err.message : 'Please try again.',
+        description: getErrorMessage(err, 'Please try again.'),
       });
     } finally {
       setGenerating(false);
@@ -196,7 +197,7 @@ export function AutopilotPage() {
       toast({
         variant: 'error',
         title: `Could not regenerate Day ${dayNumber}`,
-        description: err instanceof Error ? err.message : 'Please try again.',
+        description: getErrorMessage(err, 'Please try again.'),
       });
     } finally {
       setRegeneratingDay(null);
@@ -216,7 +217,7 @@ export function AutopilotPage() {
         toast({
           variant: 'error',
           title: 'Could not sync completion status',
-          description: err instanceof Error ? err.message : 'Please save plan manually.',
+          description: getErrorMessage(err, 'Please save plan manually.'),
         });
       }
     }
@@ -250,7 +251,7 @@ export function AutopilotPage() {
       toast({
         variant: 'error',
         title: 'Save failed',
-        description: err instanceof Error ? err.message : 'Please try again.',
+        description: getErrorMessage(err, 'Please try again.'),
       });
     } finally {
       setSaving(false);
@@ -271,7 +272,7 @@ export function AutopilotPage() {
       toast({
         variant: 'error',
         title: 'Delete failed',
-        description: err instanceof Error ? err.message : 'Please try again.',
+        description: getErrorMessage(err, 'Please try again.'),
       });
     }
   };
@@ -636,7 +637,7 @@ export function AutopilotPage() {
                   toast({
                     variant: 'error',
                     title: 'Could not sync day edit',
-                    description: err instanceof Error ? err.message : 'Please try saving the plan manually.',
+                    description: getErrorMessage(err, 'Please try saving the plan manually.'),
                   });
                 }
               }}

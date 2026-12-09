@@ -31,6 +31,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { useBusiness } from '@/hooks/useBusiness';
 import { useToast } from '@/hooks/useToast';
 import { cn } from '@/lib/cn';
+import { getErrorMessage } from '@/lib/errors';
 import { formatDate } from '@/lib/formatters';
 import { generateCustomerSegments } from '@/services/aiService';
 import {
@@ -100,7 +101,7 @@ export function CustomerFinderPage() {
       toast({
         variant: 'error',
         title: 'Unable to load saved segments',
-        description: err instanceof Error ? err.message : 'Please try again.',
+        description: getErrorMessage(err, 'Please try again.'),
       });
     } finally {
       setLoadingSaved(false);
@@ -181,7 +182,7 @@ export function CustomerFinderPage() {
       toast({
         variant: 'error',
         title: 'Could not generate segments',
-        description: err instanceof Error ? err.message : 'Please try again.',
+        description: getErrorMessage(err, 'Please try again.'),
       });
     } finally {
       setGenerating(false);
@@ -210,7 +211,7 @@ export function CustomerFinderPage() {
       toast({
         variant: 'error',
         title: 'Could not save segments',
-        description: err instanceof Error ? err.message : 'Please try again.',
+        description: getErrorMessage(err, 'Please try again.'),
       });
     } finally {
       setSaving(false);
@@ -231,7 +232,7 @@ export function CustomerFinderPage() {
       toast({
         variant: 'error',
         title: 'Delete failed',
-        description: err instanceof Error ? err.message : 'Could not delete segment set.',
+        description: getErrorMessage(err, 'Could not delete segment set.'),
       });
     }
   };

@@ -3,6 +3,7 @@ import { ImagePlus, Trash2, Upload } from 'lucide-react';
 import { Button, Input, Modal, Textarea } from '@/components/ui';
 import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/useToast';
+import { getErrorMessage } from '@/lib/errors';
 import { parseNonNegativeNumber, validateProductImage } from '@/lib/validators';
 import {
   createProduct,
@@ -161,7 +162,7 @@ export function ProductModal({
       toast({
         variant: 'error',
         title: 'Failed to save product',
-        description: err instanceof Error ? err.message : 'Please try again.',
+        description: getErrorMessage(err, 'Please try again.'),
       });
     } finally {
       setSaving(false);

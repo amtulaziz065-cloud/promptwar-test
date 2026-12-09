@@ -17,6 +17,7 @@ import { ProductModal } from '@/features/products/ProductModal';
 import { useAuth } from '@/hooks/useAuth';
 import { useBusiness } from '@/hooks/useBusiness';
 import { useToast } from '@/hooks/useToast';
+import { getErrorMessage } from '@/lib/errors';
 import { formatINR } from '@/lib/formatters';
 import { deleteProduct, fetchProducts, getSignedUrlsMap } from '@/services/productService';
 import type { Product } from '@/types/database';
@@ -50,7 +51,7 @@ export function ProductsPage() {
       const urlMap = await getSignedUrlsMap(list.map((p) => p.image_path));
       setSignedUrls(urlMap);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to load products.');
+      setError(getErrorMessage(err, 'Unable to load products.'));
     } finally {
       setLoading(false);
     }
@@ -72,7 +73,7 @@ export function ProductsPage() {
       toast({
         variant: 'error',
         title: 'Delete failed',
-        description: err instanceof Error ? err.message : 'Could not delete product.',
+        description: getErrorMessage(err, 'Could not delete product.'),
       });
     } finally {
       setDeleting(false);

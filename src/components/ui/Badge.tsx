@@ -5,7 +5,7 @@ export type BadgeVariant = 'default' | 'brand' | 'success' | 'warning' | 'danger
 
 const VARIANT_CLASSES: Record<BadgeVariant, string> = {
   default: 'bg-surface-elevated text-ink-secondary border-line',
-  brand: 'bg-brand-500/15 text-brand-300 border-line-brand',
+  brand: 'bg-brand-500/12 text-brand-600 dark:text-brand-300 border-line-brand',
   success: 'bg-status-success-soft text-status-success border-status-success/25',
   warning: 'bg-status-warning-soft text-status-warning border-status-warning/25',
   danger: 'bg-status-danger-soft text-status-danger border-status-danger/25',

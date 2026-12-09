@@ -32,6 +32,7 @@ import { WhatsAppShareModal } from '@/features/whatsapp-assistant/WhatsAppShareM
 import { useAuth } from '@/hooks/useAuth';
 import { useBusiness } from '@/hooks/useBusiness';
 import { useToast } from '@/hooks/useToast';
+import { getErrorMessage } from '@/lib/errors';
 import { formatDate, formatINR } from '@/lib/formatters';
 import { parseNonNegativeNumber, validateProductImage } from '@/lib/validators';
 import { generatePhotoMarketing } from '@/services/aiService';
@@ -123,7 +124,7 @@ export function PhotoMarketingPage() {
       toast({
         variant: 'error',
         title: 'Unable to load catalog or saved content',
-        description: err instanceof Error ? err.message : 'Please try again.',
+        description: getErrorMessage(err, 'Please try again.'),
       });
     } finally {
       setLoadingSaved(false);
@@ -218,7 +219,7 @@ export function PhotoMarketingPage() {
       toast({
         variant: 'error',
         title: 'AI generation failed',
-        description: err instanceof Error ? err.message : 'Please try again.',
+        description: getErrorMessage(err, 'Please try again.'),
       });
     } finally {
       setGenerating(false);
@@ -261,7 +262,7 @@ export function PhotoMarketingPage() {
       toast({
         variant: 'error',
         title: 'Could not save content',
-        description: err instanceof Error ? err.message : 'Please try again.',
+        description: getErrorMessage(err, 'Please try again.'),
       });
     } finally {
       setSaving(false);
@@ -278,7 +279,7 @@ export function PhotoMarketingPage() {
       toast({
         variant: 'error',
         title: 'Delete failed',
-        description: err instanceof Error ? err.message : 'Could not delete item.',
+        description: getErrorMessage(err, 'Could not delete item.'),
       });
     }
   };

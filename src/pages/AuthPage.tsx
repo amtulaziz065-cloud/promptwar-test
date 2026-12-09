@@ -5,6 +5,7 @@ import { BrandLogo } from '@/components/layout';
 import { Alert, Button, Input } from '@/components/ui';
 import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/useToast';
+import { getErrorMessage } from '@/lib/errors';
 import { isValidEmail } from '@/lib/validators';
 import { signInWithEmail, signUpWithEmail } from '@/services/authService';
 
@@ -108,7 +109,7 @@ export function AuthPage() {
       toast({
         variant: 'error',
         title: mode === 'login' ? 'Log in failed' : 'Sign up failed',
-        description: err instanceof Error ? err.message : 'Please check your credentials and try again.',
+        description: getErrorMessage(err, 'Please check your credentials and try again.'),
       });
     } finally {
       setSubmitting(false);

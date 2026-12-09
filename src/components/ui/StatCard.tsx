@@ -18,7 +18,7 @@ export interface StatCardProps {
 }
 
 const TONE_MAP = {
-  brand: 'bg-brand-500/15 text-brand-400 border-line-brand',
+  brand: 'bg-brand-500/15 text-brand-600 dark:text-brand-400 border-line-brand',
   emerald: 'bg-status-success-soft text-status-success border-status-success/25',
   info: 'bg-status-info-soft text-status-info border-status-info/25',
   warning: 'bg-status-warning-soft text-status-warning border-status-warning/25',

@@ -80,7 +80,7 @@ export function Sidebar({ collapsed, onToggleCollapse }: SidebarProps) {
                             <Icon
                               className={cn(
                                 'h-4 w-4 shrink-0 transition-colors',
-                                isActive ? 'text-brand-400' : 'text-ink-muted group-hover:text-ink-primary'
+                                isActive ? 'text-brand-600 dark:text-brand-400' : 'text-ink-muted group-hover:text-ink-primary'
                               )}
                             />
                             {!collapsed && (
@@ -112,14 +112,14 @@ export function Sidebar({ collapsed, onToggleCollapse }: SidebarProps) {
             type="button"
             onClick={() => navigate('/app/photo-ai')}
             title="Launch Photo-to-Marketing AI"
-            className="mx-auto flex h-10 w-10 items-center justify-center rounded-full border border-line-brand bg-brand-500/15 text-brand-400 transition-transform hover:scale-105"
+            className="mx-auto flex h-10 w-10 items-center justify-center rounded-full border border-line-brand bg-brand-500/15 text-brand-600 dark:text-brand-400 transition-transform hover:scale-105"
           >
             <Sparkles className="h-4 w-4" />
           </button>
         ) : (
           <div className="relative overflow-hidden rounded-lg border border-line-brand bg-card-sheen bg-surface-elevated p-3.5">
             <div className="flex items-center gap-2 text-xs font-semibold text-ink-primary">
-              <Sparkles className="h-3.5 w-3.5 text-brand-400" />
+              <Sparkles className="h-3.5 w-3.5 text-brand-600 dark:text-brand-400" />
               Photo-to-Marketing AI
             </div>
             <p className="mt-1 text-[11px] leading-relaxed text-ink-secondary">

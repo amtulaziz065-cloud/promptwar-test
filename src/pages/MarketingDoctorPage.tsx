@@ -25,6 +25,7 @@ import {
 import { useBusiness } from '@/hooks/useBusiness';
 import { useToast } from '@/hooks/useToast';
 import { computeMetricRow, summarizeCampaignMetrics } from '@/lib/analyticsMath';
+import { getErrorMessage } from '@/lib/errors';
 import { formatINR, formatPercent } from '@/lib/formatters';
 import { generateMarketingDoctor } from '@/services/aiService';
 import { fetchCampaignMetrics } from '@/services/analyticsService';
@@ -50,7 +51,7 @@ export function MarketingDoctorPage() {
       toast({
         variant: 'error',
         title: 'Unable to load campaign metrics',
-        description: err instanceof Error ? err.message : 'Please try again.',
+        description: getErrorMessage(err, 'Please try again.'),
       });
     } finally {
       setLoadingMetrics(false);
@@ -97,7 +98,7 @@ export function MarketingDoctorPage() {
       toast({
         variant: 'error',
         title: 'Diagnosis failed',
-        description: err instanceof Error ? err.message : 'Please try again.',
+        description: getErrorMessage(err, 'Please try again.'),
       });
     } finally {
       setDiagnosing(false);

@@ -17,6 +17,7 @@ import {
 import { useAuth } from '@/hooks/useAuth';
 import { useTheme } from '@/hooks/useTheme';
 import { useToast } from '@/hooks/useToast';
+import { getErrorMessage } from '@/lib/errors';
 import { updateProfile } from '@/services/authService';
 
 export function SettingsPage() {
@@ -67,7 +68,7 @@ export function SettingsPage() {
       toast({
         variant: 'error',
         title: 'Save failed',
-        description: err instanceof Error ? err.message : 'Unable to update profile.',
+        description: getErrorMessage(err, 'Unable to update profile.'),
       });
     } finally {
       setSaving(false);
@@ -84,7 +85,7 @@ export function SettingsPage() {
       toast({
         variant: 'error',
         title: 'Sign out failed',
-        description: err instanceof Error ? err.message : 'Please try again.',
+        description: getErrorMessage(err, 'Please try again.'),
       });
     } finally {
       setSigningOut(false);
